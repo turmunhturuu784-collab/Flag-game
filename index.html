@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Улсуудын Туг Таах Тоглоом — START</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: radial-gradient(circle at top, #1b2735 0%, #090a0f 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 15px;
+            box-sizing: border-box;
+            user-select: none;
+        }
+        .game-container {
+            background: rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 24px;
+            padding: 22px;
+            width: 100%;
+            max-width: 420px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+        h1 {
+            margin: 0 0 8px;
+            font-size: 24px;
+            letter-spacing: 0.5px;
+        }
+        .subtitle {
+            color: #bbb;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #f1c40f;
+            text-align: left;
+            margin: 14px 0 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .selector-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+        .choice-chip {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            color: #ddd;
+            padding: 10px 8px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .choice-chip.active {
+            background: linear-gradient(90deg, #00c6ff, #0072ff);
+            border-color: #4dabf7;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 114, 255, 0.35);
+        }
+        .start-btn {
+            width: 100%;
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 16px;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(46, 204, 113, 0.35);
+            transition: transform 0.12s ease;
+        }
+        .start-btn:active {
+            transform: scale(0.97);
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 15px;
+            font-weight: 700;
+        }
+        .sub-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            font-size: 12px;
+            color: #bbb;
+            gap: 6px;
+        }
+        .level-badge {
+            background: linear-gradient(90deg, #ff8a00, #e52e71);
+            padding: 4px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            letter-spacing: 0.3px;
+            color: white;
+        }
+        .category-pill {
+            display: inline-block;
+            background: rgba(0, 198, 255, 0.16);
+            border: 1px solid rgba(0, 198, 255, 0.4);
+            color: #74c0fc;
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .timer-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+        .timer-bar-fill {
+            height: 100%;
+            width: 100%;
+            background: #2ecc71;
+            transition: width 0.1s linear, background 0.3s;
+        }
+        .flag-box {
+            width: 235px;
+            height: 148px;
+            margin: 0 auto 14px;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.6);
+            background: #222;
+            border: 2px solid rgba(255,255,255,0.12);
+        }
+        .flag-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .streak-text {
+            height: 20px;
+            font-size: 13px;
+            color: #f1c40f;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 9px;
+        }
+        button.option-btn {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 13px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        button.option-btn:active {
+            transform: scale(0.96);
+        }
+        button.correct {
+            background: #27ae60 !important;
+            border-color: #2ecc71 !important;
+            box-shadow: 0 0 15px rgba(46, 204, 113, 0.5);
+        }
+        button.wrong {
+            background: #c0392b !important;
+            border-color: #e74c3c !important;
+        }
+        .action-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .restart-btn {
+            flex: 1;
+            background: linear-gradient(90deg, #00c6ff, #0072ff);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 114, 255, 0.4);
+        }
+        .menu-btn {
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 14px 18px;
+            border-radius: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container" id="game"></div>
+
+<script>
+    // Ангилал: Ази, Европ, Америк, Африк & Далайн орнууд
+    const countryData = {
+        1: [
+            { name: "Монгол", code: "mn", cat: "Ази" },
+            { name: "Япон", code: "jp", cat: "Ази" },
+            { name: "Өмнөд Солонгос", code: "kr", cat: "Ази" },
+            { name: "Умард Солонгос", code: "kp", cat: "Ази" },
+            { name: "Хятад", code: "cn", cat: "Ази" },
+            { name: "Энэтхэг", code: "in", cat: "Ази" },
+            { name: "Турк", code: "tr", cat: "Ази" },
+            { name: "Тайланд", code: "th", cat: "Ази" },
+            { name: "Вьетнам", code: "vn", cat: "Ази" },
+            { name: "Казахстан", code: "kz", cat: "Ази" },
+            { name: "АНУ", code: "us", cat: "Америк" },
+            { name: "Канад", code: "ca", cat: "Америк" },
+            { name: "Бразил", code: "br", cat: "Америк" },
+            { name: "Мексик", code: "mx", cat: "Америк" },
+            { name: "Аргентин", code: "ar", cat: "Америк" },
+            { name: "Их Британи", code: "gb", cat: "Европ" },
+            { name: "Франц", code: "fr", cat: "Европ" },
+            { name: "Герман", code: "de", cat: "Европ" },
+            { name: "Итали", code: "it", cat: "Европ" },
+            { name: "Испани", code: "es", cat: "Европ" },
+            { name: "Швейцарь", code: "ch", cat: "Европ" },
+            { name: "Швед", code: "se", cat: "Европ" },
+            { name: "Норвеги", code: "no", cat: "Европ" },
+            { name: "Орос", code: "ru", cat: "Европ" },
+            { name: "Украин", code: "ua", cat: "Европ" },
+            { name: "Грек", code: "gr", cat: "Европ" },
+            { name: "Польш", code: "pl", cat: "Европ" },
+            { name: "Нидерланд", code: "nl", cat: "Европ" },
+            { name: "Египет", code: "eg", cat: "Африк & Далайн" },
+            { name: "Австрали", code: "au", cat: "Африк & Далайн" }
+        ],
+        2: [
+            { name: "Финланд", code: "fi", cat: "Европ" },
+            { name: "Дани", code: "dk", cat: "Европ" },
+            { name: "Португал", code: "pt", cat: "Европ" },
+            { name: "Бельги", code: "be", cat: "Европ" },
+            { name: "Австри", code: "at", cat: "Европ" },
+            { name: "Чех", code: "cz", cat: "Европ" },
+            { name: "Унгар", code: "hu", cat: "Европ" },
+            { name: "Румын", code: "ro", cat: "Европ" },
+            { name: "Болгар", code: "bg", cat: "Европ" },
+            { name: "Хорват", code: "hr", cat: "Европ" },
+            { name: "Серб", code: "rs", cat: "Европ" },
+            { name: "Ирланд", code: "ie", cat: "Европ" },
+            { name: "Исланд", code: "is", cat: "Европ" },
+            { name: "Беларусь", code: "by", cat: "Европ" },
+            { name: "Словак", code: "sk", cat: "Европ" },
+            { name: "Чили", code: "cl", cat: "Америк" },
+            { name: "Перу", code: "pe", cat: "Америк" },
+            { name: "Колумб", code: "co", cat: "Америк" },
+            { name: "Венесуэл", code: "ve", cat: "Америк" },
+            { name: "Куба", code: "cu", cat: "Америк" },
+            { name: "Саудын Араб", code: "sa", cat: "Ази" },
+            { name: "Арабын Нэгдсэн Эмират", code: "ae", cat: "Ази" },
+            { name: "Израиль", code: "il", cat: "Ази" },
+            { name: "Иран", code: "ir", cat: "Ази" },
+            { name: "Ирак", code: "iq", cat: "Ази" },
+            { name: "Пакистан", code: "pk", cat: "Ази" },
+            { name: "Индонез", code: "id", cat: "Ази" },
+            { name: "Малайз", code: "my", cat: "Ази" },
+            { name: "Филиппин", code: "ph", cat: "Ази" },
+            { name: "Сингапур", code: "sg", cat: "Ази" },
+            { name: "Узбекистан", code: "uz", cat: "Ази" },
+            { name: "Кыргизстан", code: "kg", cat: "Ази" },
+            { name: "Азербайжан", code: "az", cat: "Ази" },
+            { name: "Гүрж", code: "ge", cat: "Ази" },
+            { name: "Армени", code: "am", cat: "Ази" },
+            { name: "Өмнөд Африк", code: "za", cat: "Африк & Далайн" },
+            { name: "Нигери", code: "ng", cat: "Африк & Далайн" },
+            { name: "Кени", code: "ke", cat: "Африк & Далайн" },
+            { name: "Марокко", code: "ma", cat: "Африк & Далайн" },
+            { name: "Шинэ Зеланд", code: "nz", cat: "Африк & Далайн" }
+        ],
+        3: [
+            { name: "Бутан", code: "bt", cat: "Ази" },
+            { name: "Непал", code: "np", cat: "Ази" },
+            { name: "Шри Ланка", code: "lk", cat: "Ази" },
+            { name: "Бангладеш", code: "bd", cat: "Ази" },
+            { name: "Мьянмар", code: "mm", cat: "Ази" },
+            { name: "Камбож", code: "kh", cat: "Ази" },
+            { name: "Лаос", code: "la", cat: "Ази" },
+            { name: "Афганистан", code: "af", cat: "Ази" },
+            { name: "Тажикистан", code: "tj", cat: "Ази" },
+            { name: "Туркменистан", code: "tm", cat: "Ази" },
+            { name: "Иордан", code: "jo", cat: "Ази" },
+            { name: "Ливан", code: "lb", cat: "Ази" },
+            { name: "Сири", code: "sy", cat: "Ази" },
+            { name: "Кувейт", code: "kw", cat: "Ази" },
+            { name: "Катар", code: "qa", cat: "Ази" },
+            { name: "Оман", code: "om", cat: "Ази" },
+            { name: "Йемен", code: "ye", cat: "Ази" },
+            { name: "Бахрейн", code: "bh", cat: "Ази" },
+            { name: "Эстони", code: "ee", cat: "Европ" },
+            { name: "Латви", code: "lv", cat: "Европ" },
+            { name: "Литва", code: "lt", cat: "Европ" },
+            { name: "Словени", code: "si", cat: "Европ" },
+            { name: "Босни ба Герцеговин", code: "ba", cat: "Европ" },
+            { name: "Албани", code: "al", cat: "Европ" },
+            { name: "Хойд Македон", code: "mk", cat: "Европ" },
+            { name: "Монтенегро", code: "me", cat: "Европ" },
+            { name: "Молдав", code: "md", cat: "Европ" },
+            { name: "Люксембург", code: "lu", cat: "Европ" },
+            { name: "Монако", code: "mc", cat: "Европ" },
+            { name: "Андорра", code: "ad", cat: "Европ" },
+            { name: "Сан-Марино", code: "sm", cat: "Европ" },
+            { name: "Мальта", code: "mt", cat: "Европ" },
+            { name: "Кипр", code: "cy", cat: "Европ" },
+            { name: "Уругвай", code: "uy", cat: "Америк" },
+            { name: "Парагвай", code: "py", cat: "Америк" },
+            { name: "Боливи", code: "bo", cat: "Америк" },
+            { name: "Эквадор", code: "ec", cat: "Америк" },
+            { name: "Панам", code: "pa", cat: "Америк" },
+            { name: "Коста-Рика", code: "cr", cat: "Америк" },
+            { name: "Ямайка", code: "jm", cat: "Америк" },
+            { name: "Бахам", code: "bs", cat: "Америк" },
+            { name: "Алжир", code: "dz", cat: "Африк & Далайн" },
+            { name: "Тунис", code: "tn", cat: "Африк & Далайн" },
+            { name: "Ливи", code: "ly", cat: "Африк & Далайн" },
+            { name: "Этиоп", code: "et", cat: "Африк & Далайн" },
+            { name: "Гана", code: "gh", cat: "Африк & Далайн" },
+            { name: "Сенегал", code: "sn", cat: "Африк & Далайн" },
+            { name: "Камерун", code: "cm", cat: "Африк & Далайн" },
+            { name: "Танзани", code: "tz", cat: "Африк & Далайн" },
+            { name: "Уганда", code: "ug", cat: "Африк & Далайн" },
+            { name: "Ангол", code: "ao", cat: "Африк & Далайн" },
+            { name: "Мозамбик", code: "mz", cat: "Африк & Далайн" },
+            { name: "Мадагаскар", code: "mg", cat: "Африк & Далайн" },
+            { name: "Зимбабве", code: "zw", cat: "Африк & Далайн" },
+            { name: "Замби", code: "zm", cat: "Африк & Далайн" },
+            { name: "Намиби", code: "na", cat: "Африк & Далайн" },
+            { name: "Ботсвана", code: "bw", cat: "Африк & Далайн" },
+            { name: "Судан", code: "sd", cat: "Африк & Далайн" }
+        ],
+        4: [
+            { name: "Бруней", code: "bn", cat: "Ази" },
+            { name: "Мальдив", code: "mv", cat: "Ази" },
+            { name: "Тимор-Лесте", code: "tl", cat: "Ази" },
+            { name: "Лихтенштейн", code: "li", cat: "Европ" },
+            { name: "Суринам", code: "sr", cat: "Америк" },
+            { name: "Белиз", code: "bz", cat: "Америк" },
+            { name: "Гондурас", code: "hn", cat: "Америк" },
+            { name: "Никарагуа", code: "ni", cat: "Америк" },
+            { name: "Сальвадор", code: "sv", cat: "Америк" },
+            { name: "Гватемал", code: "gt", cat: "Америк" },
+            { name: "Доминикан", code: "do", cat: "Америк" },
+            { name: "Гаити", code: "ht", cat: "Америк" },
+            { name: "Тринидад ба Тобаго", code: "tt", cat: "Америк" },
+            { name: "Барбадос", code: "bb", cat: "Америк" },
+            { name: "Гренада", code: "gd", cat: "Америк" },
+            { name: "Сент-Винсент ба Гренадин", code: "vc", cat: "Америк" },
+            { name: "Антигуа ба Барбуда", code: "ag", cat: "Америк" },
+            { name: "Сент-Китс ба Невис", code: "kn", cat: "Америк" },
+            { name: "Доминика", code: "dm", cat: "Америк" },
+            { name: "Гайана", code: "gy", cat: "Америк" },
+            { name: "Сент-Люси", code: "lc", cat: "Америк" },
+            { name: "Кирибати", code: "ki", cat: "Африк & Далайн" },
+            { name: "Сейшел", code: "sc", cat: "Африк & Далайн" },
+            { name: "Бурунди", code: "bi", cat: "Африк & Далайн" },
+            { name: "Вануату", code: "vu", cat: "Африк & Далайн" },
+            { name: "Эсватини", code: "sz", cat: "Африк & Далайн" },
+            { name: "Джибути", code: "dj", cat: "Африк & Далайн" },
+            { name: "Того", code: "tg", cat: "Африк & Далайн" },
+            { name: "Малави", code: "mw", cat: "Африк & Далайн" },
+            { name: "Коморос", code: "km", cat: "Африк & Далайн" },
+            { name: "Папуа Шинэ Гвиней", code: "pg", cat: "Африк & Далайн" },
+            { name: "Кабо-Верде", code: "cv", cat: "Африк & Далайн" },
+            { name: "Гвиней-Бисау", code: "gw", cat: "Африк & Далайн" },
+            { name: "Гвиней", code: "gn", cat: "Африк & Далайн" },
+            { name: "Сьерра-Леон", code: "sl", cat: "Африк & Далайн" },
+            { name: "Либери", code: "lr", cat: "Африк & Далайн" },
+            { name: "Кот-д'Ивуар", code: "ci", cat: "Африк & Далайн" },
+            { name: "Буркина-Фасо", code: "bf", cat: "Африк & Далайн" },
+            { name: "Мали", code: "ml", cat: "Африк & Далайн" },
+            { name: "Нигер", code: "ne", cat: "Африк & Далайн" },
+            { name: "Чад", code: "td", cat: "Африк & Далайн" },
+            { name: "Төв Африкийн БНУ", code: "cf", cat: "Африк & Далайн" },
+            { name: "Конго", code: "cg", cat: "Африк & Далайн" },
+            { name: "Бүгд Найрамдах Ардчилсан Конго", code: "cd", cat: "Африк & Далайн" },
+            { name: "Габон", code: "ga", cat: "Африк & Далайн" },
+            { name: "Экваторын Гвиней", code: "gq", cat: "Африк & Далайн" },
+            { name: "Сан-Томе ба Принсипи", code: "st", cat: "Африк & Далайн" },
+            { name: "Эритрей", code: "er", cat: "Африк & Далайн" },
+            { name: "Сомали", code: "so", cat: "Африк & Далайн" },
+            { name: "Өмнөд Судан", code: "ss", cat: "Африк & Далайн" },
+            { name: "Руанда", code: "rw", cat: "Африк & Далайн" },
+            { name: "Лесото", code: "ls", cat: "Африк & Далайн" },
+            { name: "Маврики", code: "mu", cat: "Африк & Далайн" },
+            { name: "Фижи", code: "fj", cat: "Африк & Далайн" },
+            { name: "Соломоны Арлууд", code: "sb", cat: "Африк & Далайн" },
+            { name: "Самоа", code: "ws", cat: "Африк & Далайн" },
+            { name: "Тонга", code: "to", cat: "Африк & Далайн" },
+            { name: "Тувалу", code: "tv", cat: "Африк & Далайн" },
+            { name: "Науру", code: "nr", cat: "Африк & Далайн" },
+            { name: "Палау", code: "pw", cat: "Африк & Далайн" },
+            { name: "Микронези", code: "fm", cat: "Африк & Далайн" },
+            { name: "Маршаллын Арлууд", code: "mh", cat: "Африк & Далайн" }
+        ]
+    };
+
+    // Давхардалгүй улсуудын жагсаалт
+    const uniqueCountries = [];
+    const seenKeys = new Set();
+    Object.values(countryData).flat().forEach(c => {
+        const key = c.code + "_" + c.name;
+        if (!seenKeys.has(key)) {
+            seenKeys.add(key);
+            uniqueCountries.push(c);
+        }
+    });
+
+    const timeModes = {
+        slowest: { label: "Маш удаан (15с)", seconds: 15 },
+        slow:    { label: "Удаан (10с)", seconds: 10 },
+        fast:    { label: "Хурдан (5с)", seconds: 5 }
+    };
+
+    const categories = ["Бүгд", "Ази", "Европ", "Америк", "Африк & Далайн"];
+
+    let selectedTimeMode = "slow";
+    let selectedCategory = "Бүгд";
+
+    let score = 0;
+    let bestScore = Number(localStorage.getItem("flagGameBestScoreV2") || 0);
+    let lives = 3;
+    let streak = 0;
+    let currentLevel = 1;
+    let currentCountry = null;
+    let usedKeys = new Set();
+    let canAnswer = true;
+    let timerInterval = null;
+    let timeLeft = 10;
+    let maxTime = 10;
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playTone(freq, type, duration) {
+        try {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        } catch (e) {}
+    }
+
+    function renderStartScreen() {
+        clearInterval(timerInterval);
+        const container = document.getElementById("game");
+
+        const timeButtonsHtml = Object.entries(timeModes).map(([key, cfg]) => `
+            <button type="button" class="choice-chip ${selectedTimeMode === key ? "active" : ""}" onclick="selectTimeMode('${key}')">
+                ${cfg.label}
+            </button>
+        `).join("");
+
+        const catButtonsHtml = categories.map(cat => `
+            <button type="button" class="choice-chip ${selectedCategory === cat ? "active" : ""}" onclick="selectCategory('${cat}')">
+                ${cat}
+            </button>
+        `).join("");
+
+        container.innerHTML = `
+            <h1>🌍 Туг Таах Сорилт</h1>
+            <p class="subtitle">Нийт ${uniqueCountries.length} улс · Дээд амжилт: <strong>${bestScore}</strong></p>
+
+            <div class="section-title">⏱ Цагийн түвшин сонгох</div>
+            <div class="selector-grid">${timeButtonsHtml}</div>
+
+            <div class="section-title">🗺 Улсуудын ангилал сонгох</div>
+            <div class="category-grid">${catButtonsHtml}</div>
+
+            <button type="button" class="start-btn" onclick="startGame()">START GAME</button>
+        `;
+    }
+
+    function selectTimeMode(mode) {
+        selectedTimeMode = mode;
+        renderStartScreen();
+    }
+
+    function selectCategory(cat) {
+        selectedCategory = cat;
+        renderStartScreen();
+    }
+
+    function startGame() {
+        score = 0;
+        lives = 3;
+        streak = 0;
+        currentLevel = 1;
+        currentCountry = null;
+        usedKeys.clear();
+        maxTime = timeModes[selectedTimeMode].seconds;
+
+        document.getElementById("game").innerHTML = `
+            <div class="top-bar">
+                <span>Оноо: <span id="score">0</span></span>
+                <span class="level-badge" id="level-badge">Түвшин 1: Амархан</span>
+                <span id="lives">❤️❤️❤️</span>
+            </div>
+
+            <div class="sub-bar">
+                <span>Дээд: <strong id="best-score">${bestScore}</strong></span>
+                <span>Цаг: <strong>${timeModes[selectedTimeMode].label}</strong></span>
+            </div>
+
+            <div class="category-pill" id="category-pill">Ангилал: ${selectedCategory}</div>
+            
+            <div class="timer-bar-bg">
+                <div class="timer-bar-fill" id="timer-bar"></div>
+            </div>
+
+            <div class="flag-box">
+                <img id="flag-img" src="" alt="Туг">
+            </div>
+
+            <div class="streak-text" id="streak-text"></div>
+            <div class="options" id="options"></div>
+        `;
+
+        updateStats();
+        nextQuestion();
+    }
+
+    function updateDifficulty() {
+        const badge = document.getElementById("level-badge");
+        if (!badge) return;
+        if (score < 60) {
+            currentLevel = 1;
+            badge.innerText = "Түвшин 1: Амархан";
+            badge.style.background = "linear-gradient(90deg, #11998e, #38ef7d)";
+        } else if (score < 140) {
+            currentLevel = 2;
+            badge.innerText = "Түвшин 2: Дунд";
+            badge.style.background = "linear-gradient(90deg, #f2994a, #f2c94c)";
+        } else if (score < 240) {
+            currentLevel = 3;
+            badge.innerText = "Түвшин 3: Хүнд";
+            badge.style.background = "linear-gradient(90deg, #eb3349, #f45c43)";
+        } else {
+            currentLevel = 4;
+            badge.innerText = "Түвшин 4: МАСТЕР 🔥";
+            badge.style.background = "linear-gradient(90deg, #8e2de2, #4a00e0)";
+        }
+    }
+
+    function getFilteredPool(level) {
+        const levelList = countryData[level] || [];
+        const byLevelAndCat = selectedCategory === "Бүгд"
+            ? levelList
+            : levelList.filter(c => c.cat === selectedCategory);
+
+        if (byLevelAndCat.length > 0) return byLevelAndCat;
+
+        const allByCat = selectedCategory === "Бүгд"
+            ? uniqueCountries
+            : uniqueCountries.filter(c => c.cat === selectedCategory);
+
+        return allByCat.length > 0 ? allByCat : uniqueCountries;
+    }
+
+    function pickNextCountry(pool) {
+        const unused = pool.filter(c => !usedKeys.has(c.code + "_" + c.name));
+        if (unused.length > 0) {
+            return unused[Math.floor(Math.random() * unused.length)];
+        }
+        // Тухайн усан сангийн бүх улс гарч дууссан бол цэвэрлээд шинээр эхлэх
+        pool.forEach(c => usedKeys.delete(c.code + "_" + c.name));
+        return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function startTimer() {
+        clearInterval(timerInterval);
+        timeLeft = maxTime;
+        const timerBar = document.getElementById("timer-bar");
+        if (!timerBar) return;
+        timerBar.style.width = "100%";
+        timerBar.style.background = "#2ecc71";
+
+        timerInterval = setInterval(() => {
+            timeLeft -= 0.1;
+            let percent = Math.max(0, (timeLeft / maxTime) * 100);
+            timerBar.style.width = percent + "%";
+
+            if (percent < 30) timerBar.style.background = "#e74c3c";
+            else if (percent < 60) timerBar.style.background = "#f1c40f";
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                handleTimeOut();
+            }
+        }, 100);
+    }
+
+    function handleTimeOut() {
+        if (!canAnswer) return;
+        canAnswer = false;
+        playTone(150, 'sawtooth', 0.4);
+        lives--;
+        streak = 0;
+        const streakEl = document.getElementById("streak-text");
+        if (streakEl) streakEl.innerText = "⏰ Цаг дууслаа!";
+        highlightCorrect();
+        updateStats();
+        setTimeout(nextQuestion, 1200);
+    }
+
+    function highlightCorrect() {
+        const opts = document.getElementById("options");
+        if (!opts) return;
+        Array.from(opts.children).forEach(b => {
+            if (b.innerText === currentCountry.name) b.classList.add("correct");
+        });
+    }
+
+    function updateStats() {
+        if (score > bestScore) {
+            bestScore = score;
+            localStorage.setItem("flagGameBestScoreV2", bestScore);
+        }
+        const scoreEl = document.getElementById("score");
+        const bestEl = document.getElementById("best-score");
+        const livesEl = document.getElementById("lives");
+        if (scoreEl) scoreEl.innerText = score;
+        if (bestEl) bestEl.innerText = bestScore;
+        if (livesEl) livesEl.innerText = "❤️".repeat(Math.max(0, lives)) + "🖤".repeat(Math.max(0, 3 - lives));
+    }
+
+    function nextQuestion() {
+        if (lives <= 0) {
+            endGame();
+            return;
+        }
+        updateDifficulty();
+        canAnswer = true;
+
+        const pool = getFilteredPool(currentLevel);
+        currentCountry = pickNextCountry(pool);
+        usedKeys.add(currentCountry.code + "_" + currentCountry.name);
+
+        const catPill = document.getElementById("category-pill");
+        if (catPill) catPill.innerText = `Ангилал: ${currentCountry.cat}`;
+
+        const flagImg = document.getElementById("flag-img");
+        if (flagImg) flagImg.src = `https://flagcdn.com/w320/${currentCountry.code}.png`;
+
+        // Сонголтуудыг тухайн ангилал эсвэл нийт улсуудаас бүрдүүлэх
+        const sameCatList = selectedCategory === "Бүгд"
+            ? uniqueCountries.filter(c => c.cat === currentCountry.cat)
+            : pool;
+        const choiceSource = sameCatList.length >= 4 ? sameCatList : uniqueCountries;
+
+        let choices = [currentCountry];
+        let guard = 0;
+        while (choices.length < 4 && guard < 150) {
+            guard++;
+            let randomC = choiceSource[Math.floor(Math.random() * choiceSource.length)];
+            if (!choices.some(c => c.name === randomC.name)) {
+                choices.push(randomC);
+            }
+        }
+        choices.sort(() => Math.random() - 0.5);
+
+        const optionsDiv = document.getElementById("options");
+        if (!optionsDiv) return;
+        optionsDiv.innerHTML = "";
+        choices.forEach(c => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "option-btn";
+            btn.innerText = c.name;
+            btn.onclick = () => checkAnswer(btn, c);
+            optionsDiv.appendChild(btn);
+        });
+
+        startTimer();
+    }
+
+    function checkAnswer(btn, selected) {
+        if (!canAnswer) return;
+        canAnswer = false;
+        clearInterval(timerInterval);
+
+        const streakEl = document.getElementById("streak-text");
+
+        if (selected.name === currentCountry.name) {
+            btn.classList.add("correct");
+            playTone(600, 'sine', 0.15);
+            setTimeout(() => playTone(800, 'sine', 0.2), 100);
+
+            streak++;
+            let bonus = streak >= 3 ? 5 : 0;
+            score += (10 + bonus);
+
+            if (streakEl) {
+                streakEl.innerText = streak >= 3 ? `🔥 ${streak} дарааллаа! (+5 бонус оноо)` : "";
+            }
+        } else {
+            btn.classList.add("wrong");
+            playTone(180, 'sawtooth', 0.35);
+            lives--;
+            streak = 0;
+            if (streakEl) streakEl.innerText = "";
+            highlightCorrect();
+        }
+        updateStats();
+        setTimeout(nextQuestion, 1000);
+    }
+
+    function endGame() {
+        clearInterval(timerInterval);
+        updateStats();
+        document.getElementById("game").innerHTML = `
+            <h2 style="margin-bottom: 8px;">Тоглоом дууслаа!</h2>
+            <p style="color: #bbb; margin-top: 0;">
+                Хүрсэн түвшин: <strong>${currentLevel}-р түвшин</strong> · Дээд: <strong>${bestScore}</strong>
+            </p>
+            <div style="font-size: 36px; font-weight: bold; margin: 18px 0; color: #f1c40f;">${score} оноо</div>
+            <div class="action-row">
+                <button type="button" class="restart-btn" onclick="startGame()">Дахин эхлэх</button>
+                <button type="button" class="menu-btn" onclick="renderStartScreen()">Цэс</button>
+            </div>
+        `;
+    }
+
+    renderStartScreen();
+</script>
+
+</body>
+</html>
